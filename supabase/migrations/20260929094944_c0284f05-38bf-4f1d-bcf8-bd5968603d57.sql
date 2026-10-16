@@ -1,0 +1,2 @@
+CREATE POLICY "App can read lesson media" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'lesson-media');
+CREATE POLICY "App can upload lesson media" ON storage.objects FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'lesson-media' AND name LIKE 'lessons/%');
