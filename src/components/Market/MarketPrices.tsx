@@ -95,7 +95,10 @@ export default function MarketPrices() {
 
   const filteredListings = listings.filter(item => `${item.title} ${item.category} ${item.location || ''}`.toLowerCase().includes(search.toLowerCase()));
   const whatsappUrl = (item: MarketplaceListing) => {
-    const text = t(`Hello, is "${item.title}" still available?`, `Moni, "${item.title}" chilipo?`);
+    const text = t(
+      `Hello! I'm interested in your "${item.title}" listing. Is it still available? If so, could you please let me know the quantity available and how we can arrange the purchase? Thank you!`,
+      `Moni! Ndikufuna kugula "${item.title}" yanu. Kodi ikadalipo? Ngati ilipo, chonde mundiuze kuchuluka komwe kulipo komanso momwe tingakonzekerere kugula. Zikomo!`,
+    );
     return `https://wa.me/${item.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`;
   };
 
