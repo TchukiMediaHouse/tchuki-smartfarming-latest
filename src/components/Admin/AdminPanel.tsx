@@ -179,7 +179,75 @@ export default function AdminPanel() {
       ['Pending approvals', stats.pending, AlertTriangle, 'text-amber-600'], ['Farmers', stats.farmers, Users, 'text-green-600'], ['Marketplace items', stats.markets, ShoppingBag, 'text-blue-600'], ['Lessons', stats.lessons, BookOpen, 'text-purple-600'], ['Community posts', stats.posts, MessageSquare, 'text-pink-600'],
     ].map(([label, value, Icon, color]: any) => <div className="card p-4" key={String(label)}><div className="flex items-center justify-between"><div><p className="text-sm text-gray-500">{label}</p><p className={`mt-1 text-2xl font-bold ${color}`}>{value}</p></div><Icon className={`h-6 w-6 ${color}`} /></div></div>)}</div><div className="card p-5"><h2 className="mb-4 font-semibold text-gray-900">{t('Quick management', 'Kuwongolera mwachangu')}</h2><div className="grid gap-3 sm:grid-cols-3"><button onClick={() => openEditor('marketplace')} className="btn-primary"><Plus className="h-4 w-4" />Add marketplace item</button><button onClick={() => openEditor('lesson')} className="btn-secondary"><Plus className="h-4 w-4" />Create lesson</button><button onClick={() => setSection('community')} className="btn-secondary"><MessageSquare className="h-4 w-4" />Moderate community</button></div></div></>}
 
-    {section === 'farmers' && <div className="space-y-4"><h2 className="font-semibold">{t('User and farmer management', 'Kuwongolera ogwiritsa ntchito')}</h2>{allFarmers.map((farmer) => <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" key={farmer.id}><div><p className="font-medium">{farmer.full_name}</p><p className="text-sm text-gray-500">{farmer.phone || farmer.email} · {farmer.district || '—'}</p></div><div className="flex items-center gap-2"><span className="badge">{farmer.status}</span>{farmer.status === 'pending' && <><button onClick={() => updateFarmer(farmer.id, 'approved')} className="btn-primary text-sm"><Check className="h-4 w-4" />Approve</button><button onClick={() => updateFarmer(farmer.id, 'rejected')} className="btn-danger text-sm"><X className="h-4 w-4" />Reject</button></>}{farmer.status === 'approved' && <button onClick={() => updateFarmer(farmer.id, 'suspended')} className="btn-danger text-sm">Suspend</button>}<button onClick={() => deleteRecord('users', farmer.id)} className="btn-danger text-sm" aria-label={`Delete account ${farmer.full_name}`}><Trash2 className="h-4 w-4" />{t('Delete', 'Chotsani')}</button></div></div>)}{!loading && allFarmers.length === 0 && <div className="card p-8 text-center text-gray-500">{t('No farmer accounts found.', 'Palibe akaunti a alimi.')}</div>}</div>}
+    {section === 'farmers' && (
+      <div className="space-y-4">
+        <h2 className="font-semibold">{t('User and farmer management', 'Kuwongolera ogwiritsa ntchito')}</h2>
+        {allFarmers.map((farmer) => (
+          <div
+            className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+            key={farmer.id}
+          >
+            <div>
+              <p className="font-medium">{farmer.full_name}</p>
+              <p className="text-sm text-gray-500">
+                {farmer.phone || farmer.email} · {farmer.district || '—'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="badge">{farmer.status}</span>
+              {farmer.status === 'pending' && (
+                <>
+                  <button
+                    onClick={() => updateFarmer(farmer.id, 'approved')}
+                    className="btn-primary text-sm"
+                  >
+                    <Check className="h-4 w-4" />
+                    Approve
+                  </button>
+                  <button
+                    onClick={() => updateFarmer(farmer.id, 'rejected')}
+                    className="btn-danger text-sm"
+                  >
+                    <X className="h-4 w-4" />
+                    Reject
+                  </button>
+                </>
+              )}
+              {farmer.status === 'approved' && (
+                <button
+                  onClick={() => updateFarmer(farmer.id, 'suspended')}
+                  className="btn-danger text-sm"
+                >
+                  Suspend
+                </button>
+              )}
+              {farmer.status === 'suspended' && (
+                <button
+                  onClick={() => updateFarmer(farmer.id, 'approved')}
+                  className="btn-primary text-sm"
+                >
+                  <Check className="h-4 w-4" />
+                  {t('Resume account', 'Yambitsaninso akaunti')}
+                </button>
+              )}
+              <button
+                onClick={() => deleteRecord('users', farmer.id)}
+                className="btn-danger text-sm"
+                aria-label={`Delete account ${farmer.full_name}`}
+              >
+                <Trash2 className="h-4 w-4" />
+                {t('Delete', 'Chotsani')}
+              </button>
+            </div>
+          </div>
+        ))}
+        {!loading && allFarmers.length === 0 && (
+          <div className="card p-8 text-center text-gray-500">
+            {t('No farmer accounts found.', 'Palibe akaunti a alimi.')}
+          </div>
+        )}
+      </div>
+    )}
 
     {(section === 'marketplace' || section === 'lessons') && <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold">{section === 'marketplace' ? 'Marketplace management' : 'Lesson management'}</h2></div><button onClick={() => openEditor(section === 'marketplace' ? 'marketplace' : 'lesson')} className="btn-primary"><Plus className="h-4 w-4" />{section === 'marketplace' ? 'Add market price' : 'Add new'}</button></div>
