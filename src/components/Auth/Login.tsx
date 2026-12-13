@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useApp } from '../../contexts/AppContext';
-import { supabase } from '../../lib/supabase';
 import logoAsset from '@/assets/tchuki-farms-logo.png';
 import { Eye, EyeOff, Phone, Lock, Leaf, ArrowRight } from 'lucide-react';
 
@@ -25,38 +24,30 @@ export default function Login({ onSwitchToRegister, onSwitchToAdmin }: LoginProp
     setError('');
 
     try {
-      const { data, error: fetchError } = await supabase
-        .from('users')
-        .select('*')
-        .eq('phone', phone)
-        .eq('role', 'farmer')
-        .single();
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', role: 'farmer', identifier: phone, password }),
+      });
+      const result = (await response.json()) as { user?: Parameters<typeof setUser>[0]; error?: string };
 
-      if (fetchError || !data) {
-        setError(t('Invalid phone number or password', 'Nambala ya foni kapena password nayenera'));
-        setLoading(false);
-        return;
-      }
-
-      if (data.status !== 'approved') {
-        const statusMsg = data.status === 'pending'
+      if (!response.ok || !result.user) {
+        const statusMsg = result.error === 'pending'
           ? t('Your account is pending approval', 'Akaunti yanu ikudikira kuti atsimikizire')
-          : data.status === 'rejected'
+          : result.error === 'rejected'
           ? t('Your account was not approved', 'Akaunti yanu sanavomereze')
-          : t('Your account has been suspended', 'Akaunti yanu yaswa');
+          : result.error === 'suspended'
+          ? t('Your account has been suspended', 'Akaunti yanu yaswa')
+          : response.status === 401
+          ? t('Invalid phone number or password', 'Nambala ya foni kapena password nayenera')
+          : t('Sign-in is temporarily unavailable. Please try again.', 'Lowani kwakanthawi kulephera. Yesaninso.');
         setError(statusMsg);
-        setLoading(false);
         return;
       }
 
-      if (data.password_hash !== password) {
-        setError(t('Invalid phone number or password', 'Nambala ya foni kapena password nayenera'));
-        setLoading(false);
-        return;
-      }
-
-      setUser(data);
-    } catch {
+      setUser(result.user);
+    } catch (error) {
+      console.error('[auth] Farmer sign-in failed:', error);
       setError(t('An error occurred. Please try again.', 'Kulibe kwenikapo. Yesaninso.'));
     } finally {
       setLoading(false);

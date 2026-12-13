@@ -22,3 +22,15 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Premium subscriptions deployment
+
+Before deploying the subscription features, apply `supabase/migrations/20261212163000_subscriptions_and_activation.sql` to the Supabase project used by the app. Configure these server-only environment variables in the hosting provider:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `TCHUKI_SESSION_SECRET` (a randomly generated secret with at least 32 characters)
+- `OPENAI_API_KEY` for the server-side AI endpoints (and `OPENAI_BASE_URL` / `AI_MODEL` only when required by the provider)
+
+Keep the Supabase service-role key out of all `VITE_` variables. The public browser configuration continues to use `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+Metered AI requests use the app's same-origin API so the server can verify the farmer's session and monthly allowance; do not route them through a different origin.

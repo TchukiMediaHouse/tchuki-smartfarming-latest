@@ -12,6 +12,7 @@ export interface User {
   status: UserStatus;
   created_at: string;
   updated_at: string;
+  subscription_plan: 'free' | 'lifetime_premium';
 }
 
 export interface Crop {
@@ -107,6 +108,7 @@ export interface Lesson {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  is_free: boolean;
 }
 
 export interface CommunityPost {

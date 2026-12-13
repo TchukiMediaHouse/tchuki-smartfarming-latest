@@ -9,7 +9,8 @@ import { CommunityPost, Comment, User } from '../../types';
 
 export default function CommunityChat() {
   const { user, t } = useApp();
-  const [posts, setPosts] = useState<(CommunityPost & { user?: User; comments?: Comment[] })[]>([]);
+  type PublicUser = Pick<User, 'id' | 'full_name'>;
+  const [posts, setPosts] = useState<(CommunityPost & { user?: PublicUser; comments?: (Comment & { user?: PublicUser })[] })[]>([]);
   const [loading, setLoading] = useState(true);
   const [newPost, setNewPost] = useState('');
   const [newImageUrl, setNewImageUrl] = useState('');
@@ -38,10 +39,10 @@ export default function CommunityChat() {
 
     if (postsData) {
       const postsWithDetails = await Promise.all(
-        postsData.map(async (post: any) => {
+        postsData.map(async (post) => {
           const { data: userData } = await supabase
             .from('users')
-            .select('*')
+            .select('id, full_name')
             .eq('id', post.user_id)
             .single();
 
@@ -52,10 +53,10 @@ export default function CommunityChat() {
             .order('created_at', { ascending: true });
 
           const commentsWithUsers = await Promise.all(
-            (comments || []).map(async (comment: any) => {
+            (comments || []).map(async (comment) => {
               const { data: commentUser } = await supabase
                 .from('users')
-                .select('*')
+                .select('id, full_name')
                 .eq('id', comment.user_id)
                 .single();
               return { ...comment, user: commentUser };

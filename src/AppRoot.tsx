@@ -12,6 +12,7 @@ import LessonCentre from './components/Lessons/LessonsCentre';
 import CommunityChat from './components/Community/CommunityChat';
 import Settings from './components/Settings/Settings';
 import AdminPanel from './components/Admin/AdminPanel';
+import SubscriptionCenter from './components/Subscriptions/SubscriptionCenter';
 
 function AppContent() {
   const { user } = useApp();
@@ -68,6 +69,8 @@ function AppContent() {
         return <Settings />;
       case 'admin':
         return <AdminPanel />;
+      case 'subscription':
+        return <SubscriptionCenter />;
       default:
         return <Dashboard onNavigate={setCurrentPage} />;
     }

@@ -333,6 +333,7 @@ export type Database = {
           document_url: string | null
           id: string
           image_url: string | null
+          is_free: boolean
           title: string
           title_chichewa: string | null
           updated_at: string
@@ -347,6 +348,7 @@ export type Database = {
           document_url?: string | null
           id?: string
           image_url?: string | null
+          is_free?: boolean
           title: string
           title_chichewa?: string | null
           updated_at?: string
@@ -361,6 +363,7 @@ export type Database = {
           document_url?: string | null
           id?: string
           image_url?: string | null
+          is_free?: boolean
           title?: string
           title_chichewa?: string | null
           updated_at?: string
@@ -631,6 +634,216 @@ export type Database = {
           },
         ]
       }
+      farmer_subscriptions: {
+        Row: {
+          activated_at: string | null
+          activation_code_id: string | null
+          lifetime_access: boolean
+          plan_type: string
+          subscription_status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          activation_code_id?: string | null
+          lifetime_access?: boolean
+          plan_type?: string
+          subscription_status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          activation_code_id?: string | null
+          lifetime_access?: boolean
+          plan_type?: string
+          subscription_status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      monthly_ai_usage: {
+        Row: {
+          feature: string
+          month_start: string
+          updated_at: string
+          used_count: number
+          user_id: string
+        }
+        Insert: {
+          feature: string
+          month_start: string
+          updated_at?: string
+          used_count?: number
+          user_id: string
+        }
+        Update: {
+          feature?: string
+          month_start?: string
+          updated_at?: string
+          used_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      premium_activation_attempts: {
+        Row: {
+          attempted_at: string
+          attempt_key: string
+          id: string
+          outcome: string
+          succeeded: boolean
+          user_id: string | null
+        }
+        Insert: {
+          attempted_at?: string
+          attempt_key: string
+          id?: string
+          outcome: string
+          succeeded?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          attempted_at?: string
+          attempt_key?: string
+          id?: string
+          outcome?: string
+          succeeded?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      premium_activation_codes: {
+        Row: {
+          activation_reference: string
+          administrator_notes: string | null
+          code_hash: string
+          created_at: string
+          created_by: string
+          id: string
+          intended_farmer_name: string | null
+          intended_farmer_phone: string | null
+          payment_amount: number
+          payment_reference: string
+          redeemed_at: string | null
+          redeemed_by: string | null
+          revoked_at: string | null
+          status: string
+        }
+        Insert: {
+          activation_reference: string
+          administrator_notes?: string | null
+          code_hash: string
+          created_at?: string
+          created_by: string
+          id?: string
+          intended_farmer_name?: string | null
+          intended_farmer_phone?: string | null
+          payment_amount: number
+          payment_reference: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          revoked_at?: string | null
+          status?: string
+        }
+        Update: {
+          activation_reference?: string
+          administrator_notes?: string | null
+          code_hash?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          intended_farmer_name?: string | null
+          intended_farmer_phone?: string | null
+          payment_amount?: number
+          payment_reference?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          revoked_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      subscription_audit_logs: {
+        Row: {
+          action: string
+          activation_code_id: string | null
+          actor_user_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          activation_code_id?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          activation_code_id?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
+      subscription_plans: {
+        Row: {
+          assistant_questions_monthly: number
+          display_name: string
+          lifetime_access: boolean
+          plan_type: string
+          plant_diagnoses_monthly: number
+          price_mwk: number
+        }
+        Insert: {
+          assistant_questions_monthly: number
+          display_name: string
+          lifetime_access?: boolean
+          plan_type: string
+          plant_diagnoses_monthly: number
+          price_mwk: number
+        }
+        Update: {
+          assistant_questions_monthly?: number
+          display_name?: string
+          lifetime_access?: boolean
+          plan_type?: string
+          plant_diagnoses_monthly?: number
+          price_mwk?: number
+        }
+        Relationships: []
+      }
+      subscription_settings: {
+        Row: {
+          id: number
+          payment_instructions: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: number
+          payment_instructions?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          payment_instructions?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           created_at: string
@@ -643,6 +856,7 @@ export type Database = {
           phone: string | null
           role: string
           status: string
+          subscription_plan: string
           updated_at: string
         }
         Insert: {
@@ -656,6 +870,7 @@ export type Database = {
           phone?: string | null
           role?: string
           status?: string
+          subscription_plan?: string
           updated_at?: string
         }
         Update: {
@@ -669,6 +884,7 @@ export type Database = {
           phone?: string | null
           role?: string
           status?: string
+          subscription_plan?: string
           updated_at?: string
         }
         Relationships: []
@@ -717,7 +933,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_monthly_ai_usage: {
+        Args: { p_feature: string; p_user_id: string }
+        Returns: Json
+      }
+      create_premium_activation_code: {
+        Args: {
+          p_activation_reference: string
+          p_actor_user_id: string
+          p_administrator_notes: string | null
+          p_code_hash: string
+          p_intended_farmer_name: string | null
+          p_intended_farmer_phone: string | null
+          p_payment_amount: number
+          p_payment_reference: string
+        }
+        Returns: string
+      }
+      redeem_premium_activation_code: {
+        Args: { p_attempt_key: string; p_code_hash: string; p_user_id: string }
+        Returns: Json
+      }
+      revoke_premium_activation_code: {
+        Args: { p_activation_code_id: string; p_actor_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

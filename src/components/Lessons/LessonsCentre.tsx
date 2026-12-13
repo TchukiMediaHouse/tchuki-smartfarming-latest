@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../contexts/AppContext';
-import { supabase } from '../../lib/supabase';
 import { uploadLessonMedia } from '../../lib/lesson-media';
 import {
   BookOpen, Video, FileText, ChevronRight, Search, Image as ImageIcon,
@@ -33,6 +32,7 @@ export default function LessonCentre() {
     title: '',
     category: 'Crop Production',
     content: '',
+    is_free: true,
   });
 
   useEffect(() => {
@@ -41,12 +41,17 @@ export default function LessonCentre() {
 
   const fetchLessons = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from('lessons')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (data) setLessons(data);
-    setLoading(false);
+    try {
+      const response = await fetch('/api/lessons');
+      const result = (await response.json()) as { lessons?: Lesson[]; error?: string };
+      if (!response.ok || !result.lessons) throw new Error(result.error || 'Lessons could not be loaded.');
+      setLessons(result.lessons);
+    } catch (error) {
+      console.error('[lessons] Could not load lessons:', error);
+      setError(error instanceof Error ? error.message : 'Lessons could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredLessons = lessons.filter(lesson => {
@@ -65,16 +70,21 @@ export default function LessonCentre() {
     try {
       const image_url = imageFile ? await uploadLessonMedia(imageFile, user.id, 'image') : null;
       const video_url = videoFile ? await uploadLessonMedia(videoFile, user.id, 'video') : null;
-      const { error: saveError } = await supabase.from('lessons').insert({
-        title: newLesson.title,
-        category: newLesson.category,
-        content: newLesson.content,
-        image_url,
-        video_url,
-        created_by: user.id,
+      const response = await fetch('/api/lessons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newLesson.title,
+          category: newLesson.category,
+          content: newLesson.content,
+          image_url,
+          video_url,
+          is_free: newLesson.is_free,
+        }),
       });
-      if (saveError) throw saveError;
-      setNewLesson({ title: '', category: 'Crop Production', content: '' });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error || 'Lesson could not be saved.');
+      setNewLesson({ title: '', category: 'Crop Production', content: '', is_free: true });
       setImageFile(null);
       setVideoFile(null);
       setShowAddModal(false);
@@ -105,6 +115,7 @@ export default function LessonCentre() {
           <h1 className="text-2xl font-bold text-gray-900">{t('Lesson Centre', 'Malo a Phunziro')}</h1>
           <p className="text-gray-500 mt-1">{t('Learn farming tips and techniques', 'Phunzirani malangizo olimira')}</p>
         </div>
+        {error && !showAddModal && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {user?.role === 'admin' && (
           <button onClick={() => setShowAddModal(true)} className="btn-primary">
             <Plus className="w-4 h-4" />
@@ -233,6 +244,7 @@ export default function LessonCentre() {
 
                 <div>
                   <label className="label">{t('Content', 'Zaziphunziro')}</label>
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={newLesson.is_free} onChange={(event) => setNewLesson({ ...newLesson, is_free: event.target.checked })} />Available to Free farmers</label>
                   <textarea
                     value={newLesson.content}
                     onChange={(e) => setNewLesson({ ...newLesson, content: e.target.value })}

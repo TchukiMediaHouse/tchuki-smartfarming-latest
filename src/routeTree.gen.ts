@@ -10,12 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiAuthRouteImport } from './routes/api/auth'
 import { Route as ApiFarmChatRouteImport } from './routes/api/farm-chat'
+import { Route as ApiLessonsRouteImport } from './routes/api/lessons'
+import { Route as ApiMarketPricesRouteImport } from './routes/api/market-prices'
 import { Route as ApiPlantDiagnosisRouteImport } from './routes/api/plant-diagnosis'
+import { Route as ApiSubscriptionRouteImport } from './routes/api/subscription'
+import { Route as ApiWeatherRouteImport } from './routes/api/weather'
+import { Route as ApiAdminFarmersRouteImport } from './routes/api/admin/farmers'
+import { Route as ApiAdminMarketPricesRouteImport } from './routes/api/admin/market-prices'
+import { Route as ApiAdminPremiumCodesRouteImport } from './routes/api/admin/premium-codes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthRoute = ApiAuthRouteImport.update({
+  id: '/api/auth',
+  path: '/api/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFarmChatRoute = ApiFarmChatRouteImport.update({
@@ -23,40 +36,141 @@ const ApiFarmChatRoute = ApiFarmChatRouteImport.update({
   path: '/api/farm-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLessonsRoute = ApiLessonsRouteImport.update({
+  id: '/api/lessons',
+  path: '/api/lessons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMarketPricesRoute = ApiMarketPricesRouteImport.update({
+  id: '/api/market-prices',
+  path: '/api/market-prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPlantDiagnosisRoute = ApiPlantDiagnosisRouteImport.update({
   id: '/api/plant-diagnosis',
   path: '/api/plant-diagnosis',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSubscriptionRoute = ApiSubscriptionRouteImport.update({
+  id: '/api/subscription',
+  path: '/api/subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWeatherRoute = ApiWeatherRouteImport.update({
+  id: '/api/weather',
+  path: '/api/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminFarmersRoute = ApiAdminFarmersRouteImport.update({
+  id: '/api/admin/farmers',
+  path: '/api/admin/farmers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminMarketPricesRoute = ApiAdminMarketPricesRouteImport.update({
+  id: '/api/admin/market-prices',
+  path: '/api/admin/market-prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminPremiumCodesRoute = ApiAdminPremiumCodesRouteImport.update({
+  id: '/api/admin/premium-codes',
+  path: '/api/admin/premium-codes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/auth': typeof ApiAuthRoute
   '/api/farm-chat': typeof ApiFarmChatRoute
+  '/api/lessons': typeof ApiLessonsRoute
+  '/api/market-prices': typeof ApiMarketPricesRoute
   '/api/plant-diagnosis': typeof ApiPlantDiagnosisRoute
+  '/api/subscription': typeof ApiSubscriptionRoute
+  '/api/weather': typeof ApiWeatherRoute
+  '/api/admin/farmers': typeof ApiAdminFarmersRoute
+  '/api/admin/market-prices': typeof ApiAdminMarketPricesRoute
+  '/api/admin/premium-codes': typeof ApiAdminPremiumCodesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/auth': typeof ApiAuthRoute
   '/api/farm-chat': typeof ApiFarmChatRoute
+  '/api/lessons': typeof ApiLessonsRoute
+  '/api/market-prices': typeof ApiMarketPricesRoute
   '/api/plant-diagnosis': typeof ApiPlantDiagnosisRoute
+  '/api/subscription': typeof ApiSubscriptionRoute
+  '/api/weather': typeof ApiWeatherRoute
+  '/api/admin/farmers': typeof ApiAdminFarmersRoute
+  '/api/admin/market-prices': typeof ApiAdminMarketPricesRoute
+  '/api/admin/premium-codes': typeof ApiAdminPremiumCodesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/auth': typeof ApiAuthRoute
   '/api/farm-chat': typeof ApiFarmChatRoute
+  '/api/lessons': typeof ApiLessonsRoute
+  '/api/market-prices': typeof ApiMarketPricesRoute
   '/api/plant-diagnosis': typeof ApiPlantDiagnosisRoute
+  '/api/subscription': typeof ApiSubscriptionRoute
+  '/api/weather': typeof ApiWeatherRoute
+  '/api/admin/farmers': typeof ApiAdminFarmersRoute
+  '/api/admin/market-prices': typeof ApiAdminMarketPricesRoute
+  '/api/admin/premium-codes': typeof ApiAdminPremiumCodesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/farm-chat' | '/api/plant-diagnosis'
+  fullPaths:
+    | '/'
+    | '/api/auth'
+    | '/api/farm-chat'
+    | '/api/lessons'
+    | '/api/market-prices'
+    | '/api/plant-diagnosis'
+    | '/api/subscription'
+    | '/api/weather'
+    | '/api/admin/farmers'
+    | '/api/admin/market-prices'
+    | '/api/admin/premium-codes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/farm-chat' | '/api/plant-diagnosis'
-  id: '__root__' | '/' | '/api/farm-chat' | '/api/plant-diagnosis'
+  to:
+    | '/'
+    | '/api/auth'
+    | '/api/farm-chat'
+    | '/api/lessons'
+    | '/api/market-prices'
+    | '/api/plant-diagnosis'
+    | '/api/subscription'
+    | '/api/weather'
+    | '/api/admin/farmers'
+    | '/api/admin/market-prices'
+    | '/api/admin/premium-codes'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/auth'
+    | '/api/farm-chat'
+    | '/api/lessons'
+    | '/api/market-prices'
+    | '/api/plant-diagnosis'
+    | '/api/subscription'
+    | '/api/weather'
+    | '/api/admin/farmers'
+    | '/api/admin/market-prices'
+    | '/api/admin/premium-codes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiAuthRoute: typeof ApiAuthRoute
   ApiFarmChatRoute: typeof ApiFarmChatRoute
+  ApiLessonsRoute: typeof ApiLessonsRoute
+  ApiMarketPricesRoute: typeof ApiMarketPricesRoute
   ApiPlantDiagnosisRoute: typeof ApiPlantDiagnosisRoute
+  ApiSubscriptionRoute: typeof ApiSubscriptionRoute
+  ApiWeatherRoute: typeof ApiWeatherRoute
+  ApiAdminFarmersRoute: typeof ApiAdminFarmersRoute
+  ApiAdminMarketPricesRoute: typeof ApiAdminMarketPricesRoute
+  ApiAdminPremiumCodesRoute: typeof ApiAdminPremiumCodesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +182,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth': {
+      id: '/api/auth'
+      path: '/api/auth'
+      fullPath: '/api/auth'
+      preLoaderRoute: typeof ApiAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/farm-chat': {
       id: '/api/farm-chat'
       path: '/api/farm-chat'
       fullPath: '/api/farm-chat'
       preLoaderRoute: typeof ApiFarmChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/lessons': {
+      id: '/api/lessons'
+      path: '/api/lessons'
+      fullPath: '/api/lessons'
+      preLoaderRoute: typeof ApiLessonsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/market-prices': {
+      id: '/api/market-prices'
+      path: '/api/market-prices'
+      fullPath: '/api/market-prices'
+      preLoaderRoute: typeof ApiMarketPricesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/plant-diagnosis': {
@@ -82,13 +217,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPlantDiagnosisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/subscription': {
+      id: '/api/subscription'
+      path: '/api/subscription'
+      fullPath: '/api/subscription'
+      preLoaderRoute: typeof ApiSubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/weather': {
+      id: '/api/weather'
+      path: '/api/weather'
+      fullPath: '/api/weather'
+      preLoaderRoute: typeof ApiWeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/farmers': {
+      id: '/api/admin/farmers'
+      path: '/api/admin/farmers'
+      fullPath: '/api/admin/farmers'
+      preLoaderRoute: typeof ApiAdminFarmersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/market-prices': {
+      id: '/api/admin/market-prices'
+      path: '/api/admin/market-prices'
+      fullPath: '/api/admin/market-prices'
+      preLoaderRoute: typeof ApiAdminMarketPricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/premium-codes': {
+      id: '/api/admin/premium-codes'
+      path: '/api/admin/premium-codes'
+      fullPath: '/api/admin/premium-codes'
+      preLoaderRoute: typeof ApiAdminPremiumCodesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiAuthRoute: ApiAuthRoute,
   ApiFarmChatRoute: ApiFarmChatRoute,
+  ApiLessonsRoute: ApiLessonsRoute,
+  ApiMarketPricesRoute: ApiMarketPricesRoute,
   ApiPlantDiagnosisRoute: ApiPlantDiagnosisRoute,
+  ApiSubscriptionRoute: ApiSubscriptionRoute,
+  ApiWeatherRoute: ApiWeatherRoute,
+  ApiAdminFarmersRoute: ApiAdminFarmersRoute,
+  ApiAdminMarketPricesRoute: ApiAdminMarketPricesRoute,
+  ApiAdminPremiumCodesRoute: ApiAdminPremiumCodesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

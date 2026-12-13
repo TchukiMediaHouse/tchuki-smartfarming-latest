@@ -67,7 +67,14 @@ export default function AIAssistant() {
 
       if (!response.ok || !response.body) {
         const detail = await response.text().catch(() => '');
-        throw new Error(detail || `Request failed (${response.status})`);
+        let errorMessage = detail;
+        try {
+          const errorResult = JSON.parse(detail) as { error?: string };
+          if (errorResult.error) errorMessage = errorResult.error;
+        } catch {
+          // Non-JSON errors are shown as returned by the endpoint.
+        }
+        throw new Error(errorMessage || `Request failed (${response.status})`);
       }
 
       setMessages(prev => [

@@ -9,7 +9,7 @@ import {
   Home, Leaf, Cloud,
   TrendingUp, MessageSquare, BookOpen, Users,
   Settings, Bell, Menu, X, LogOut,
-  ChevronRight
+  ChevronRight, Crown
 } from 'lucide-react';
 
 export type Page =
@@ -21,6 +21,7 @@ export type Page =
   | 'lessons'
   | 'community'
   | 'settings'
+  | 'subscription'
   | 'admin';
 
 interface SidebarProps {
@@ -114,6 +115,22 @@ export default function Sidebar({ currentPage, onNavigate, isOpen, onToggle }: S
                   )}
                 </button>
               ))}
+              {user?.role === 'farmer' && user.subscription_plan !== 'lifetime_premium' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate('subscription');
+                    if (window.innerWidth < 1024) onToggle();
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${
+                    currentPage === 'subscription' ? 'bg-amber-50 text-amber-800' : 'text-amber-700 hover:bg-amber-50'
+                  }`}
+                >
+                  <Crown className="w-5 h-5" />
+                  <span className="flex-1">{t('Buy Premium Access', 'Gulani Mwayi wa Premium')}</span>
+                  {currentPage === 'subscription' && <ChevronRight className="w-4 h-4 text-amber-600" />}
+                </button>
+              )}
             </div>
           </nav>
 
@@ -127,7 +144,11 @@ export default function Sidebar({ currentPage, onNavigate, isOpen, onToggle }: S
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-gray-900 truncate">{user?.full_name}</p>
                 <p className="text-xs text-gray-500 truncate">
-                  {user?.role === 'admin' ? t('Administrator', 'Admin') : t('Farmer', 'Mlimi')}
+                  {user?.role === 'admin'
+                    ? t('Administrator', 'Admin')
+                    : user?.subscription_plan === 'lifetime_premium'
+                    ? t('Lifetime Premium Member', 'Membala wa Premium wa Moyo Wonse')
+                    : t('Farmer', 'Mlimi')}
                 </p>
               </div>
             </div>

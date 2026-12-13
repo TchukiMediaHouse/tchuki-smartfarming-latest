@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../../contexts/AppContext';
 import { supabase } from '../../lib/supabase';
 import {
@@ -17,6 +17,7 @@ interface WeatherData {
     uvIndex: number;
   };
   forecast: { day: string; date: string; high: number; low: number; condition: string; icon: 'sun' | 'cloud' | 'rain' }[];
+  fullForecast: boolean;
 }
 
 export default function WeatherCentre() {
@@ -24,47 +25,35 @@ export default function WeatherCentre() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [alerts, setAlerts] = useState<WeatherAlert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [weatherError, setWeatherError] = useState('');
   const [location, setLocation] = useState(user?.district || 'Lilongwe');
 
-  useEffect(() => {
-    fetchWeatherAndAlerts();
+  const fetchWeatherAndAlerts = useCallback(async () => {
+    setLoading(true);
+    setWeatherError('');
+    try {
+      const [weatherResponse, alertsResult] = await Promise.all([
+        fetch('/api/weather'),
+        supabase
+          .from('weather_alerts')
+          .select('*')
+          .eq('is_active', true)
+          .or(`district.is.null,district.eq.${location}`),
+      ]);
+      const weatherResult = (await weatherResponse.json()) as WeatherData & { error?: string };
+      if (!weatherResponse.ok) throw new Error(weatherResult.error || 'Weather information could not be loaded.');
+      setWeather(weatherResult);
+      if (alertsResult.data) setAlerts(alertsResult.data);
+    } catch (error) {
+      setWeatherError(error instanceof Error ? error.message : 'Weather information could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
   }, [location]);
 
-  const fetchWeatherAndAlerts = async () => {
-    setLoading(true);
-
-    const { data: alertsData } = await supabase
-      .from('weather_alerts')
-      .select('*')
-      .eq('is_active', true)
-      .or(`district.is.null,district.eq.${location}`);
-    if (alertsData) setAlerts(alertsData);
-
-    const mockWeather: WeatherData = {
-      current: {
-        temp: 26,
-        condition: t('Partly Cloudy', 'Mmata Mmata'),
-        humidity: 65,
-        wind: 12,
-        feelsLike: 28,
-        uvIndex: 6,
-      },
-      forecast: [
-        { day: t('Today', 'Lero'), date: 'Jun 24', high: 28, low: 16, condition: t('Partly Cloudy', 'Mmata Mmata'), icon: 'cloud' },
-        { day: t('Mon', 'Chi'), date: 'Jun 25', high: 26, low: 15, condition: t('Rain Showers', 'Vula'), icon: 'rain' },
-        { day: t('Tue', 'Ll'), date: 'Jun 26', high: 24, low: 14, condition: t('Rain', 'Vula'), icon: 'rain' },
-        { day: t('Wed', 'Lachi'), date: 'Jun 27', high: 25, low: 15, condition: t('Cloudy', 'Mtambo'), icon: 'cloud' },
-        { day: t('Thu', 'Lachitatu'), date: 'Jun 28', high: 27, low: 16, condition: t('Sunny', 'Dzuwa'), icon: 'sun' },
-        { day: t('Fri', 'Lachinayi'), date: 'Jun 29', high: 29, low: 17, condition: t('Sunny', 'Dzuwa'), icon: 'sun' },
-        { day: t('Sat', 'Lachisanu'), date: 'Jun 30', high: 28, low: 16, condition: t('Partly Cloudy', 'Mmata Mmata'), icon: 'cloud' },
-      ],
-    };
-
-    setTimeout(() => {
-      setWeather(mockWeather);
-      setLoading(false);
-    }, 500);
-  };
+  useEffect(() => {
+    void fetchWeatherAndAlerts();
+  }, [fetchWeatherAndAlerts]);
 
   const getWeatherIcon = (icon: 'sun' | 'cloud' | 'rain', size = 'w-8 h-8') => {
     switch (icon) {
@@ -135,6 +124,8 @@ export default function WeatherCentre() {
         </div>
       )}
 
+      {weatherError && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{weatherError}</p>}
+
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <RefreshCw className="w-8 h-8 text-primary-600 animate-spin" />
@@ -187,7 +178,7 @@ export default function WeatherCentre() {
           <div className="card p-6">
             <div className="flex items-center gap-2 mb-4">
               <Calendar className="w-5 h-5 text-gray-600" />
-              <h2 className="font-semibold text-gray-900">{t('7-Day Forecast', 'Mavuto a Masiku 7')}</h2>
+              <h2 className="font-semibold text-gray-900">{weather.fullForecast ? t('7-Day Forecast', 'Mavuto a Masiku 7') : t('3-Day Forecast', 'Mavuto a Masiku 3')}</h2>
             </div>
             <div className="space-y-2">
               {weather.forecast.map((day, i) => (
@@ -215,6 +206,7 @@ export default function WeatherCentre() {
                 </div>
               ))}
             </div>
+            {!weather.fullForecast && <p className="mt-4 text-sm text-gray-600">{t('Upgrade to Premium for the full 7-day forecast.', 'Sinthani kupita ku Premium kuti muone nyengo ya masiku 7.')}</p>}
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">

@@ -2,6 +2,7 @@ import { streamText } from "ai";
 
 import { languagePolicy } from "./chichewa-policy.server";
 import { aiErrorMessage, createGateway, getModelId } from "./ai-gateway.server";
+import { checkMonthlyAiQuota } from "./app-auth.server";
 
 const SYSTEM_PROMPT = `You are Tchuki Doctor, an agricultural plant-health assistant serving farmers in Malawi, and an expert agronomist and plant pathologist working with smallholder farmers in Malawi and the wider region.
 You are given a single photo. Look carefully at the actual plant, leaves, stems, fruit and any visible damage in THAT photo.
@@ -84,6 +85,9 @@ export async function handlePlantDiagnosis(request: Request): Promise<Response> 
     if (typeof image !== "string" || !image.startsWith("data:image/")) {
       return Response.json({ error: "A valid crop photo is required." }, { status: 400 });
     }
+
+    const quotaResponse = await checkMonthlyAiQuota(request, "plant_doctor");
+    if (quotaResponse) return quotaResponse;
 
     const language: "en" | "ny" = body.language === "ny" ? "ny" : "en";
     const ny = language === "ny";

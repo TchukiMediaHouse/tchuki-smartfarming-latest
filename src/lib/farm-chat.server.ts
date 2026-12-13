@@ -2,6 +2,7 @@ import { streamText, type ModelMessage } from "ai";
 
 import { languagePolicy } from "./chichewa-policy.server";
 import { aiErrorMessage, createGateway, getModelId } from "./ai-gateway.server";
+import { checkMonthlyAiQuota } from "./app-auth.server";
 
 const SYSTEM_PROMPT = `You are TCHUKI, the Tchuki Farms AI farming assistant for smallholder farmers in Malawi and nearby regions.
 
@@ -40,6 +41,9 @@ export async function handleFarmChat(request: Request): Promise<Response> {
     if (history.length === 0) {
       return new Response("A question is required.", { status: 400 });
     }
+
+    const quotaResponse = await checkMonthlyAiQuota(request, "assistant");
+    if (quotaResponse) return quotaResponse;
 
     const { provider } = createGateway();
 

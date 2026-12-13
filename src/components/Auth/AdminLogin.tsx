@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useApp } from '../../contexts/AppContext';
-import { supabase } from '../../lib/supabase';
 import { Eye, EyeOff, Mail, Lock, Shield, ArrowRight, ArrowLeft } from 'lucide-react';
 
 interface AdminLoginProps {
@@ -21,27 +20,23 @@ export default function AdminLogin({ onSwitchToFarmer }: AdminLoginProps) {
     setError('');
 
     try {
-      const { data, error: fetchError } = await supabase
-        .from('users')
-        .select('*')
-        .eq('email', email)
-        .eq('role', 'admin')
-        .single();
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', role: 'admin', identifier: email, password }),
+      });
+      const result = (await response.json()) as { user?: Parameters<typeof setUser>[0] };
 
-      if (fetchError || !data) {
-        setError(t('Invalid email or password', 'Imeyili kapena pasiwedi nayenera'));
-        setLoading(false);
+      if (!response.ok || !result.user) {
+        setError(response.status === 503
+          ? t('Sign-in is temporarily unavailable. Please try again.', 'Lowani kwakanthawi kulephera. Yesaninso.')
+          : t('Invalid email or password', 'Imeyili kapena pasiwedi nayenera'));
         return;
       }
 
-      if (data.password_hash !== password) {
-        setError(t('Invalid email or password', 'Imeyili kapena pasiwedi nayenera'));
-        setLoading(false);
-        return;
-      }
-
-      setUser(data);
-    } catch {
+      setUser(result.user);
+    } catch (error) {
+      console.error('[auth] Administrator sign-in failed:', error);
       setError(t('An error occurred. Please try again.', 'Kulibe kwenikapo. Yesaninso.'));
     } finally {
       setLoading(false);

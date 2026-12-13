@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useApp } from '../../contexts/AppContext';
-import { supabase } from '../../lib/supabase';
 import {
   Settings as SettingsIcon, User, Lock, Bell, Globe, Moon,
   ChevronRight, LogOut, Save, Eye, EyeOff, AlertCircle, Check
@@ -12,6 +11,7 @@ export default function Settings() {
   const [profileName, setProfileName] = useState(user?.full_name || '');
   const [profileDistrict, setProfileDistrict] = useState(user?.district || '');
   const [saving, setSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
 
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
@@ -34,15 +34,23 @@ export default function Settings() {
     if (!user) return;
 
     setSaving(true);
-    const { error } = await supabase
-      .from('users')
-      .update({ full_name: profileName, district: profileDistrict })
-      .eq('id', user.id);
-
-    if (!error) {
-      setUser({ ...user, full_name: profileName, district: profileDistrict });
+    setProfileMessage('');
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update-profile', full_name: profileName, district: profileDistrict }),
+      });
+      const result = (await response.json()) as { user?: typeof user; error?: string };
+      if (!response.ok || !result.user) throw new Error(result.error || 'Profile could not be updated.');
+      setUser(result.user);
+      setProfileMessage(t('Profile updated successfully', 'Makhalidwe asinthidwa bwino'));
+    } catch (error) {
+      console.error('[settings] Profile update failed:', error);
+      setProfileMessage(error instanceof Error ? error.message : 'Profile could not be updated.');
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
@@ -60,29 +68,26 @@ export default function Settings() {
     }
 
     setSaving(true);
-
-    const { data } = await supabase
-      .from('users')
-      .select('password_hash')
-      .eq('id', user.id)
-      .single();
-
-    if (data?.password_hash !== passwordData.currentPassword) {
-      setPasswordMessage('Current password is incorrect');
-      setSaving(false);
-      return;
-    }
-
-    const { error } = await supabase
-      .from('users')
-      .update({ password_hash: passwordData.newPassword })
-      .eq('id', user.id);
-
-    if (!error) {
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'change-password',
+          current_password: passwordData.currentPassword,
+          new_password: passwordData.newPassword,
+        }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error || 'Password could not be updated.');
       setPasswordMessage('Password updated successfully');
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (error) {
+      console.error('[settings] Password update failed:', error);
+      setPasswordMessage(error instanceof Error ? error.message : 'Password could not be updated.');
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   const tabs = [
@@ -118,6 +123,7 @@ export default function Settings() {
       {activeTab === 'profile' && (
         <div className="card p-6">
           <h2 className="font-semibold text-gray-900 mb-4">{t('Profile Information', 'Mabuku Akaunti')}</h2>
+          {profileMessage && <p role="status" className="mb-4 text-sm text-gray-600">{profileMessage}</p>}
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <div>
               <label className="label">{t('Full Name', 'Dzina Lonse')}</label>

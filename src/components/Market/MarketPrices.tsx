@@ -9,6 +9,7 @@ const emptyListing = { title: '', description: '', category: 'Fresh produce', qu
 export default function MarketPrices() {
   const { user, t } = useApp();
   const [prices, setPrices] = useState<MarketPrice[]>([]);
+  const [pricesLimited, setPricesLimited] = useState(false);
   const [crops, setCrops] = useState<Crop[]>([]);
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,20 +23,29 @@ export default function MarketPrices() {
 
   const fetchData = async () => {
     setLoading(true);
-    const [pricesRes, cropsRes, listingsRes] = await Promise.all([
-      supabase.from('market_prices').select('*').order('crop_name'),
-      supabase.from('crops').select('*'),
-      // Keep this query independent of the optional users foreign-key relationship.
-      supabase.from('marketplace_listings').select('*').eq('is_active', true).order('created_at', { ascending: false }),
-    ]);
-    if (pricesRes.data) setPrices(pricesRes.data);
-    if (cropsRes.data) setCrops(cropsRes.data);
-    if (listingsRes.error) {
-      setMessage(listingsRes.error.message);
-    } else if (listingsRes.data) {
-      setListings(listingsRes.data as MarketplaceListing[]);
+    setMessage('');
+    try {
+      const [pricesResponse, cropsRes, listingsRes] = await Promise.all([
+        fetch('/api/market-prices'),
+        supabase.from('crops').select('*'),
+        // Keep this query independent of the optional users foreign-key relationship.
+        supabase.from('marketplace_listings').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+      ]);
+      const pricesResult = (await pricesResponse.json()) as { prices?: MarketPrice[]; premiumOnly?: boolean; error?: string };
+      if (!pricesResponse.ok || !pricesResult.prices) {
+        throw new Error(pricesResult.error || 'Market prices could not be loaded.');
+      }
+      if (listingsRes.error) throw new Error(listingsRes.error.message);
+      setPrices(pricesResult.prices);
+      setPricesLimited(pricesResult.premiumOnly === true);
+      if (cropsRes.data) setCrops(cropsRes.data);
+      if (listingsRes.data) setListings(listingsRes.data as MarketplaceListing[]);
+    } catch (error) {
+      console.error('[market-prices] Could not load marketplace data:', error);
+      setMessage(error instanceof Error ? error.message : 'Market information could not be loaded.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => { fetchData(); }, []);
@@ -110,6 +120,12 @@ export default function MarketPrices() {
 
     {message && <div className="rounded-lg border border-primary-100 bg-primary-50 p-3 text-sm text-primary-800" role="status">{message}</div>}
     <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" /><input className="input w-full pl-9" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Search produce, location or category', 'Sakani zokolola kapena malo')} /></div>
+
+    <section aria-labelledby="market-prices-heading" className="space-y-3">
+      <div className="flex items-center justify-between"><h2 id="market-prices-heading" className="text-lg font-semibold text-gray-900">{t('Market price updates', 'Mitengo ya Msika')}</h2>{pricesLimited && <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">{t('Basic prices', 'Mitengo yoyambira')}</span>}</div>
+      {prices.length > 0 ? <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white"><table className="w-full min-w-[560px] text-left text-sm"><thead className="border-b bg-gray-50 text-xs uppercase text-gray-500"><tr><th className="p-3">{t('Crop', 'Mbewu')}</th><th className="p-3">{t('Market', 'Msika')}</th><th className="p-3">{t('Buying price', 'Mtengo wogulira')}</th><th className="p-3">{t('Selling price', 'Mtengo wogulitsa')}</th><th className="p-3">{t('Unit', 'Kuyeza')}</th></tr></thead><tbody>{prices.map((price) => <tr key={price.id} className="border-b last:border-0"><td className="p-3 font-medium text-gray-900">{price.crop_name}</td><td className="p-3">{price.market_name}</td><td className="p-3">{price.buying_price == null ? '—' : `MK ${price.buying_price.toLocaleString()}`}</td><td className="p-3">{price.selling_price == null ? '—' : `MK ${price.selling_price.toLocaleString()}`}</td><td className="p-3">{price.unit}</td></tr>)}</tbody></table></div> : <p className="rounded-lg border border-dashed p-5 text-sm text-gray-500">{t('No market price updates yet.', 'Palibe mitengo yatsopano ya msika.')}</p>}
+      {pricesLimited && <p className="text-sm text-gray-600">{t('Upgrade to Premium for full market price information.', 'Sinthani kupita ku Premium kuti muone mitengo yonse ya msika.')}</p>}
+    </section>
 
     <section aria-labelledby="listings-heading"><div className="mb-4 flex items-center justify-between"><h2 id="listings-heading" className="text-lg font-semibold text-gray-900">{t('Available produce', 'Zokolola zomwe zilipo')}</h2><button onClick={fetchData} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label={t('Refresh listings', 'Tsitsani malonda')}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button></div>
       {loading ? <div className="flex justify-center py-10"><RefreshCw className="h-7 w-7 animate-spin text-primary-600" /></div> : filteredListings.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{filteredListings.map(item => <article className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm" key={item.id}>{item.image_url ? <img src={item.image_url} alt={item.title} className="h-28 w-full object-cover sm:h-44" /> : <div className="flex h-28 items-center justify-center bg-primary-50 text-xs text-primary-700 sm:h-44 sm:text-sm">{t('No image added', 'Palibe chithunzi')}</div>}<div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4"><div><span className="text-[10px] font-medium uppercase tracking-wide text-primary-600 sm:text-xs">{item.category}</span><h3 className="mt-1 break-words text-sm font-semibold text-gray-900 sm:text-lg">{item.title}</h3><p className="mt-1 line-clamp-2 text-xs text-gray-600 sm:text-sm">{item.description || t('Fresh produce from a local farmer.', 'Zokolola zatsopano za mlimi waderalo.')}</p></div><div className="flex flex-wrap gap-2 text-[10px] text-gray-500 sm:gap-3 sm:text-xs">{item.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5" />{item.location}</span>}{item.quantity && <span>{item.quantity} {item.unit}</span>}</div><div className="mt-auto flex items-center justify-between gap-2 border-t pt-3"><strong className="text-sm text-primary-700 sm:text-base">{item.price ? `MK ${item.price.toLocaleString()}` : t('Price on request', 'Funsani mtengo')}</strong><a className="flex items-center gap-1 rounded-lg bg-green-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-green-700 sm:px-3 sm:py-2 sm:text-sm" href={whatsappUrl(item)} target="_blank" rel="noreferrer"><Link className="h-3.5 w-3.5 sm:h-4 sm:w-4" />WhatsApp</a></div></div></article>)}</div> : <div className="rounded-xl border border-dashed border-gray-300 p-10 text-center text-sm text-gray-500">{t('No produce listings yet. Be the first farmer to sell here.', 'Palibe malonda. Khalani woyamba kuyika zokolola.')}</div>}
