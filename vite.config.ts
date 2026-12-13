@@ -4,5 +4,5 @@ export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
-  nitro: { preset: "netlify" },
+  nitro: { preset: "cloudflare_pages" },
 });
