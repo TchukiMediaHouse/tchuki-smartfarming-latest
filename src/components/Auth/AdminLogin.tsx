@@ -26,10 +26,29 @@ export default function AdminLogin({ onSwitchToFarmer }: AdminLoginProps) {
         body: JSON.stringify({ action: 'login', role: 'admin', identifier: email, password }),
       });
       const result = (await response.json().catch(() => null)) as
-        | { user?: Parameters<typeof setUser>[0] }
+        | { user?: Parameters<typeof setUser>[0]; code?: string }
         | null;
 
       if (!response.ok || !result?.user) {
+        if (result?.code === 'session_configuration_failed') {
+          setError(t(
+            'Administrator sign-in configuration is missing. Check TCHUKI_SESSION_SECRET in Cloudflare Pages.',
+            'Kukonzekera kwa Admin sign-in sikunapezeke. Yang’anani TCHUKI_SESSION_SECRET mu Cloudflare Pages.',
+          ));
+          return;
+        }
+        if (result?.code === 'account_lookup_failed') {
+          setError(t('The administrator account could not be verified. Check the Supabase connection.', 'Akaunti ya admin sinatsimikizidwe. Yang’anani kulumikizana kwa Supabase.'));
+          return;
+        }
+        if (result?.code === 'password_hashing_failed' || result?.code === 'password_migration_failed') {
+          setError(t('The administrator password could not be secured for sign-in. Contact support.', 'Pasiwedi ya admin sinatetezedwe. Lumikizanani ndi thandizo.'));
+          return;
+        }
+        if (result?.code === 'session_creation_failed' || result?.code === 'sign_in_processing_failed') {
+          setError(t('The administrator session could not be created. Check the Cloudflare session configuration.', 'Gawo la admin silinathe. Yang’anani kukonzekera kwa Cloudflare.'));
+          return;
+        }
         setError(response.status === 503
           ? t('Sign-in is temporarily unavailable. Please try again.', 'Lowani kwakanthawi kulephera. Yesaninso.')
           : t('Invalid email or password', 'Imeyili kapena pasiwedi nayenera'));

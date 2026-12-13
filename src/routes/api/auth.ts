@@ -10,6 +10,7 @@ import {
   isSameOriginMutation,
   safeUser,
   sessionCookie,
+  validateSessionSecret,
   verifyPassword,
   type AppSessionUser,
 } from '@/lib/app-auth.server';
@@ -32,8 +33,11 @@ function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
-function badRequest(message: string, status = 400): Response {
-  return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
+function badRequest(message: string, status = 400, code?: string): Response {
+  return Response.json(
+    { error: message, ...(code ? { code } : {}) },
+    { status, headers: { 'Cache-Control': 'no-store' } },
+  );
 }
 
 async function handleLogin(body: AuthBody, request: Request): Promise<Response> {
@@ -41,13 +45,19 @@ async function handleLogin(body: AuthBody, request: Request): Promise<Response> 
     return badRequest('Enter your login details.');
   }
   if (body.role !== 'farmer' && body.role !== 'admin') return badRequest('Invalid account type.');
+  try {
+    validateSessionSecret();
+  } catch (error) {
+    console.error('[auth] Session configuration is unavailable:', error);
+    return badRequest('Sign-in is temporarily unavailable.', 503, 'session_configuration_failed');
+  }
 
   let query = supabaseAdmin.from('users').select('*').eq('role', body.role);
   query = body.role === 'farmer' ? query.eq('phone', body.identifier.trim()) : query.eq('email', body.identifier.trim());
   const { data: user, error } = await query.maybeSingle();
   if (error) {
     console.error('[auth] Account lookup failed:', error.message);
-    return badRequest('Sign-in is temporarily unavailable.', 503);
+    return badRequest('Sign-in is temporarily unavailable.', 503, 'account_lookup_failed');
   }
   if (!user) return badRequest('invalid_credentials', 401);
 
@@ -58,13 +68,21 @@ async function handleLogin(body: AuthBody, request: Request): Promise<Response> 
   }
 
   if (password.needsUpgrade) {
+    let passwordHash: string;
+    try {
+      passwordHash = await hashPassword(body.password);
+    } catch (error) {
+      console.error('[auth] Password hash creation failed:', error);
+      return badRequest('Sign-in is temporarily unavailable.', 503, 'password_hashing_failed');
+    }
+
     const { error: updateError } = await supabaseAdmin
       .from('users')
-      .update({ password_hash: await hashPassword(body.password), updated_at: new Date().toISOString() })
+      .update({ password_hash: passwordHash, updated_at: new Date().toISOString() })
       .eq('id', user.id);
     if (updateError) {
       console.error('[auth] Password hash migration failed:', updateError.message);
-      return badRequest('Sign-in is temporarily unavailable.', 503);
+      return badRequest('Sign-in is temporarily unavailable.', 503, 'password_migration_failed');
     }
   }
 
@@ -81,7 +99,14 @@ async function handleLogin(body: AuthBody, request: Request): Promise<Response> 
     updated_at: user.updated_at,
     subscription_plan: user.subscription_plan,
   } as AppSessionUser;
-  const headers = new Headers({ 'Set-Cookie': sessionCookie(await createSessionToken(user.id), request) });
+  let token: string;
+  try {
+    token = await createSessionToken(user.id);
+  } catch (error) {
+    console.error('[auth] Session creation failed:', error);
+    return badRequest('Sign-in is temporarily unavailable.', 503, 'session_creation_failed');
+  }
+  const headers = new Headers({ 'Set-Cookie': sessionCookie(token, request) });
   return Response.json({ user: safeUser(sessionUser) }, { headers, status: 200 });
 }
 
@@ -171,7 +196,7 @@ async function handleAuthPost(request: Request): Promise<Response> {
       return await handleLogin(body, request);
     } catch (error) {
       console.error('[auth] Sign-in processing failed:', error);
-      return badRequest('Sign-in is temporarily unavailable.', 503);
+      return badRequest('Sign-in is temporarily unavailable.', 503, 'sign_in_processing_failed');
     }
   }
   if (body.action === 'register') return handleRegister(body, request);
