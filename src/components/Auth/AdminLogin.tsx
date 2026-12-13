@@ -41,8 +41,12 @@ export default function AdminLogin({ onSwitchToFarmer }: AdminLoginProps) {
           setError(t('The administrator account could not be verified. Check the Supabase connection.', 'Akaunti ya admin sinatsimikizidwe. Yang’anani kulumikizana kwa Supabase.'));
           return;
         }
-        if (result?.code === 'password_hashing_failed' || result?.code === 'password_migration_failed') {
-          setError(t('The administrator password could not be secured for sign-in. Contact support.', 'Pasiwedi ya admin sinatetezedwe. Lumikizanani ndi thandizo.'));
+        if (result?.code === 'password_hashing_failed') {
+          setError(t('Cloudflare could not create the secure password hash. Contact support.', 'Cloudflare sinathe kuteteza pasiwerdi. Lumikizanani ndi thandizo.'));
+          return;
+        }
+        if (result?.code === 'password_migration_failed') {
+          setError(t('Supabase rejected the secure password update. Check the server database key and users table permissions.', 'Supabase yakana kusintha pasiwerdi. Yang’anani makiyi a database ndi zilolezo.'));
           return;
         }
         if (result?.code === 'session_creation_failed' || result?.code === 'sign_in_processing_failed') {
