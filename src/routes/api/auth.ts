@@ -166,7 +166,14 @@ async function handleAuthPost(request: Request): Promise<Response> {
     return badRequest('Invalid request body.');
   }
 
-  if (body.action === 'login') return handleLogin(body, request);
+  if (body.action === 'login') {
+    try {
+      return await handleLogin(body, request);
+    } catch (error) {
+      console.error('[auth] Sign-in processing failed:', error);
+      return badRequest('Sign-in is temporarily unavailable.', 503);
+    }
+  }
   if (body.action === 'register') return handleRegister(body, request);
   if (body.action === 'logout') {
     return Response.json({ success: true }, { headers: { 'Set-Cookie': clearSessionCookie(request) } });

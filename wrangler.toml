@@ -1,8 +1,0 @@
-name = "tchuki-smartfarming-latest"
-pages_build_output_dir = "./dist"
-compatibility_date = "2026-12-13"
-compatibility_flags = ["nodejs_compat"]
-
-[observability]
-enabled = true
-head_sampling_rate = 1

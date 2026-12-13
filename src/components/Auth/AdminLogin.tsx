@@ -25,9 +25,11 @@ export default function AdminLogin({ onSwitchToFarmer }: AdminLoginProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'login', role: 'admin', identifier: email, password }),
       });
-      const result = (await response.json()) as { user?: Parameters<typeof setUser>[0] };
+      const result = (await response.json().catch(() => null)) as
+        | { user?: Parameters<typeof setUser>[0] }
+        | null;
 
-      if (!response.ok || !result.user) {
+      if (!response.ok || !result?.user) {
         setError(response.status === 503
           ? t('Sign-in is temporarily unavailable. Please try again.', 'Lowani kwakanthawi kulephera. Yesaninso.')
           : t('Invalid email or password', 'Imeyili kapena pasiwedi nayenera'));
